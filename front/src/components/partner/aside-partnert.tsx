@@ -29,8 +29,8 @@ export function AsidePartner({ isOpen, onClose }: AsidePartnerProps) {
 
       <aside className={`
         fixed inset-y-0 left-0 z-50 flex w-72 flex-col bg-[#0D2E66] text-white transition-transform duration-300 ease-in-out
-        ${isOpen ? "translate-x-0" : "-translate-x-full"} 
-        md:translate-x-0 md:sticky md:top-0 md:h-screen
+        ${isOpen ? "translate-x-0" : "-translate-x-full"}
+        md:translate-x-0
       `}>
         
         {/* Cabeçalho do Aside com Botão de Fechar no Mobile */}

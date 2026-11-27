@@ -7,6 +7,9 @@ import {
   Users,
   UserCheck2,
   TrendingUp,
+  BookOpen,
+  GraduationCap,
+  Award,
 } from "lucide-react";
 import { StatCard } from "../complementary/stat-card";
 import { UseUserPartner } from "@/context/user-partner.context";
@@ -36,14 +39,51 @@ function ProgressRow({ label, percent }: { label: string; percent: number }) {
 
 export default function PartnerPanel() {
   const { userPartner } = UseUserPartner()
-
-
-
   const totalJobOpening = 42;
   const totalJobOpeningFilled = 27;
   const totalEnterprise = 18;
   const totalUserCandidate = 613;
   const totalUserCandidateSelected = 512;
+  const totalCourses = 32;
+  const totalCourseEnrollments = 486;
+  const totalCompletedCourses = 320;
+
+  const courses = [
+    {
+      id: 1,
+      name: "Inteligência Emocional",
+      completed: 96,
+    },
+    {
+      id: 2,
+      name: "Excel e Ferramentas Office",
+      completed: 80,
+    },
+    {
+      id: 3,
+      name: "Comunicação Profissional",
+      completed: 64,
+    },
+    {
+      id: 4,
+      name: "Gestão de Pessoas",
+      completed: 48,
+    },
+    {
+      id: 5,
+      name: "Liderança e Desenvolvimento",
+      completed: 32,
+    },
+  ];
+
+  const mostCompletedCourses = [...courses]
+  .sort((a, b) => b.completed - a.completed)
+  .slice(0, 5);
+
+  const maxCompleted = Math.max(
+  1,
+  ...mostCompletedCourses.map((course) => course.completed)
+  );
 
   const fillRate =
     totalJobOpening > 0
@@ -55,8 +95,13 @@ export default function PartnerPanel() {
       ? Math.round((totalUserCandidateSelected / totalUserCandidate) * 100)
       : 0;
 
+  const courseCompletionRate =
+  totalCourseEnrollments > 0
+    ? Math.round((totalCompletedCourses / totalCourseEnrollments) * 100)
+    : 0;    
+
   return (
-    <div className="px-6 py-6 w-[80vw]">
+    <div className="w-full min-w-0 px-4 py-6 sm:px-6">
       <div className="mb-6 flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-semibold">
@@ -110,6 +155,30 @@ export default function PartnerPanel() {
           value={`${hireRate}%`}
           icon={<TrendingUp className="h-5 w-5 text-neutral-700" />}
           helper="(Contratados / Cadastrados)"
+        />
+
+        {/* Indicadores de cursos */}
+
+        <StatCard
+          title="Cursos disponíveis"
+          value={totalCourses}
+          icon={<BookOpen className="h-5 w-5 text-neutral-700" />}
+          helper="Total de cursos ativos na plataforma"
+        />
+
+        <StatCard
+          title="Inscrições em cursos"
+          value={totalCourseEnrollments}
+          icon={<GraduationCap className="h-5 w-5 text-neutral-700" />}
+          helper="Total de inscrições realizadas"
+        />
+
+        <StatCard
+          title="Cursos concluídos"
+          value={totalCompletedCourses}
+          icon={<Award className="h-5 w-5 text-neutral-700" />}
+          helper="Total de conclusões registradas"
+          progressPercent={courseCompletionRate}
         />
       </div>
 
@@ -219,6 +288,46 @@ export default function PartnerPanel() {
                 Figma
               </span>
             </div>
+          </div>
+
+          {/* Cursos mais realizados */}
+          <div className="rounded-2xl border bg-white p-4 shadow-sm lg:col-span-3">
+            <div className="mb-4 flex items-center justify-between">
+              <div>
+                <h3 className="text-sm font-medium text-neutral-700">
+                  Cursos mais realizados
+                </h3>
+
+                <p className="mt-1 text-xs text-neutral-500">
+                  Cursos com maior número de conclusões pelos candidatos
+                </p>
+              </div>
+
+              <GraduationCap className="h-5 w-5 text-neutral-700" />
+            </div>
+
+            {mostCompletedCourses.map((course) => (
+              <div key={course.id} className="mb-4">
+                <div className="mb-1 flex items-center justify-between gap-2 text-xs">
+                  <span className="text-neutral-700">
+                    {course.name}
+                  </span>
+
+                  <span className="font-medium text-neutral-700">
+                    {course.completed} conclusões
+                  </span>
+                </div>
+
+                <div className="h-2 w-full rounded-full bg-neutral-200">
+                  <div
+                    className="h-2 rounded-full bg-blue-600"
+                    style={{
+                      width: `${(course.completed / maxCompleted) * 100}%`,
+                    }}
+                  />
+                </div>
+              </div>
+            ))}
           </div>
         </div>
       </section>

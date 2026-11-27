@@ -31,7 +31,7 @@ export default function LayoutPartner({ children }: { children: React.ReactNode 
       <AsidePartner isOpen={isMenuOpen} onClose={() => setIsMenuOpen(false)} />
       
       {/* Ajuste: m-[50px] para desktop apenas. No mobile m-4 ou p-4 */}
-      <main className="transition-all p-4 md:ml-[280px] md:m-[50px]">
+      <main className="min-w-0 p-4 md:ml-[288px]">
         {children}
       </main>
     </div>
