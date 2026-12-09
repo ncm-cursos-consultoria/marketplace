@@ -8,9 +8,10 @@ import avatar from "@/assets/avatar.png";
 import { UseUserCandidate } from "@/context/user-candidate.context";
 import { LogOut, Loader2, Home, BookCopy, Briefcase, NotebookPenIcon, X, Clock } from "lucide-react";
 import { NotificationBell } from "../notification/NotificationBell";
+import { useTranslation } from "react-i18next";
 
 type NavItem = {
-  label: string;
+  labelKey: string;
   slug: "home" | "courses" | "jobs" | "teste-comportamental" | "minhas-candidaturas" | "mentorships";
   requiresId?: boolean;
   icon: React.ReactNode;
@@ -23,15 +24,45 @@ interface AsideProps {
 }
 
 const NAV: NavItem[] = [
-  { label: "Início", slug: "home", requiresId: true, icon: <Home className="h-5 w-5" /> },
-  { label: "Teste Comportamental", slug: "teste-comportamental", requiresId: true, icon: <BookCopy className="h-5 w-5" /> },
-  { label: "Cursos", slug: "courses", requiresId: true, icon: <NotebookPenIcon className="h-5 w-5" /> },
-  { label: "Vagas", slug: "jobs", requiresId: true, icon: <Briefcase className="h-5 w-5" /> },
-  { label: "Minhas Candidaturas", slug: "minhas-candidaturas", requiresId: true, icon: <Briefcase className="h-5 w-5" /> },
-  { label: "Minhas Mentorias", slug: "mentorships", requiresId: true, icon: <Clock className="h-5 w-5" /> }
+  {
+    labelKey: "menu.home",
+    slug: "home",
+    requiresId: true,
+    icon: <Home className="h-5 w-5" />
+  },
+  {
+    labelKey: "menu.behavioralTest",
+    slug: "teste-comportamental",
+    requiresId: true,
+    icon: <BookCopy className="h-5 w-5" />
+  },
+  {
+    labelKey: "menu.courses",
+    slug: "courses",
+    requiresId: true,
+    icon: <NotebookPenIcon className="h-5 w-5" />
+  },
+  {
+    labelKey: "menu.jobs",
+    slug: "jobs",
+    requiresId: true,
+    icon: <Briefcase className="h-5 w-5" />
+  },
+  {
+    labelKey: "menu.myApplications",
+    slug: "minhas-candidaturas",
+    requiresId: true,
+    icon: <Briefcase className="h-5 w-5" />
+  },
+  {
+    labelKey: "menu.myMentorships",
+    slug: "mentorships",
+    requiresId: true,
+    icon: <Clock className="h-5 w-5" />
+  }
 ];
-
 export function Aside({ isOpen, onClose }: AsideProps) {
+  const { t } = useTranslation();
   const { userCandidate, logout, isLoggingOut } = UseUserCandidate();
   const pathname = usePathname() || "";
   const params = useParams();
@@ -92,7 +123,7 @@ export function Aside({ isOpen, onClose }: AsideProps) {
 
         {/* Seção da Navegação */}
         <nav className="flex-1 px-4 py-4 space-y-2 overflow-y-auto">
-          {NAV.map(({ label, slug, requiresId, icon }) => {
+          {NAV.map(({ labelKey, slug, requiresId, icon }) => {
             const disabled = !!(requiresId && !id);
             const href = disabled ? "#" : hrefFor(slug);
             const active = isActive(slug);
@@ -107,7 +138,7 @@ export function Aside({ isOpen, onClose }: AsideProps) {
                   className={itemCls(active, disabled)}
                 >
                   {icon}
-                  <span>{label}</span>
+                  <span>{t(labelKey)}</span>
                 </Link>
               </li>
             );

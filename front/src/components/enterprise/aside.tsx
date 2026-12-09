@@ -1,63 +1,117 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import logo from "@/assets/ncm-logo.png";
 import { UseUserEnteprise } from "@/context/user-enterprise.context";
 import { useQuery } from "@tanstack/react-query";
 import { getEnterprise } from "@/service/enterprise/get-enterprise";
 import { UserEnterpriseProps } from "@/utils/interfaces";
-import { LogOut, Loader2, Home, Building2, Briefcase, NotebookPenIcon, Users, X, Mail } from "lucide-react";
+import {
+  LogOut,
+  Loader2,
+  Home,
+  Building2,
+  Briefcase,
+  NotebookPenIcon,
+  Users,
+  X,
+  Mail,
+} from "lucide-react";
 import { NotificationBell } from "./enterprise-notification-bell";
+import { useTranslation } from "react-i18next";
 
 type NavItem = {
-  label: string;
-  slug: "home" | "profile" | "vaga" | "module" | "talent-base" | "invite-mentor";
+  labelKey: string;
+  slug:
+    | "home"
+    | "profile"
+    | "vaga"
+    | "module"
+    | "talent-base"
+    | "invite-mentor";
   icon: React.ReactNode;
   adminOnly?: boolean;
 };
 
-// Interface para controle de estado mobile
 interface AsideEnterpriseProps {
   isOpen?: boolean;
   onClose?: () => void;
 }
 
 const NAV: NavItem[] = [
-  { label: "Início", slug: "home", icon: <Home className="h-5 w-5" /> },
-  { label: "Minha Empresa", slug: "profile", icon: <Building2 className="h-5 w-5" /> },
-  { label: "Minhas Vagas", slug: "vaga", icon: <Briefcase className="h-5 w-5" /> },
-  { label: "Banco de Talentos", slug: "talent-base", icon: <Users className="h-5 w-5" /> },
-  { label: "Portfólio de Cursos", slug: "module", icon: <NotebookPenIcon className="h-5 w-5" /> },
-  { label: "Convidar Mentores", slug: "invite-mentor", icon: <Mail className="h-5 w-5" />, adminOnly: true },
+  {
+    labelKey: "menu.home",
+    slug: "home",
+    icon: <Home className="h-5 w-5" />,
+  },
+  {
+    labelKey: "menu.myEnterprise",
+    slug: "profile",
+    icon: <Building2 className="h-5 w-5" />,
+  },
+  {
+    labelKey: "menu.myJobs",
+    slug: "vaga",
+    icon: <Briefcase className="h-5 w-5" />,
+  },
+  {
+    labelKey: "menu.talentBase",
+    slug: "talent-base",
+    icon: <Users className="h-5 w-5" />,
+  },
+  {
+    labelKey: "menu.coursePortfolio",
+    slug: "module",
+    icon: <NotebookPenIcon className="h-5 w-5" />,
+  },
+  {
+    labelKey: "menu.inviteMentors",
+    slug: "invite-mentor",
+    icon: <Mail className="h-5 w-5" />,
+    adminOnly: true,
+  },
 ];
 
-export function AsideEnterprise({ isOpen, onClose }: AsideEnterpriseProps) {
-  const { userEnterprise, logout, isLoggingOut } = UseUserEnteprise();
+export function AsideEnterprise({
+  isOpen,
+  onClose,
+}: AsideEnterpriseProps) {
+  const { t } = useTranslation();
+
+  const { userEnterprise, logout, isLoggingOut } =
+    UseUserEnteprise();
+
   const pathname = usePathname() || "";
   const enterpriseId = userEnterprise?.enterpriseId;
   const isAdmin = userEnterprise?.admin === true;
 
-  const { data: enterpriseData, isLoading } = useQuery<UserEnterpriseProps>({
-    queryKey: ["enterprise", enterpriseId],
-    queryFn: () => getEnterprise(enterpriseId as string),
-    enabled: !!enterpriseId,
-  });
+  const { data: enterpriseData, isLoading } =
+    useQuery<UserEnterpriseProps>({
+      queryKey: ["enterprise", enterpriseId],
+      queryFn: () => getEnterprise(enterpriseId as string),
+      enabled: !!enterpriseId,
+    });
 
-  const filteredNav = NAV.filter(item => !item.adminOnly || isAdmin);
+  const filteredNav = NAV.filter(
+    (item) => !item.adminOnly || isAdmin
+  );
 
   const base = "/br/enterprise";
 
   const isActive = (slug: NavItem["slug"]): boolean => {
     const homePath = `${base}/${enterpriseId}`;
-    if (slug === 'home') {
+
+    if (slug === "home") {
       return pathname === homePath;
-    } else {
-      const segments = pathname.split('/');
-      const secondToLastSegment = segments.length > 2 ? segments[segments.length - 2] : null;
-      return secondToLastSegment === slug;
     }
+
+    const segments = pathname.split("/");
+    const secondToLastSegment =
+      segments.length > 2
+        ? segments[segments.length - 2]
+        : null;
+
+    return secondToLastSegment === slug;
   };
 
   const itemCls = (active: boolean) =>
@@ -74,18 +128,28 @@ export function AsideEnterprise({ isOpen, onClose }: AsideEnterpriseProps) {
     await logout("/br/auth/sign-in");
   };
 
-  // Renderização de carregamento adaptada
+  // Carregamento dos dados da empresa
   if (isLoading || !enterpriseId) {
     return (
-      <aside className={`fixed inset-y-0 left-0 z-50 w-72 flex-col bg-blue-900 text-white transition-transform duration-300 md:flex ${isOpen ? "translate-x-0" : "-translate-x-full"} md:translate-x-0`}>
-        <div className="px-6 py-6 border-b border-white/10">Carregando...</div>
+      <aside
+        className={`
+          fixed inset-y-0 left-0 z-50 w-72 flex-col
+          bg-blue-900 text-white transition-transform
+          duration-300 md:flex
+          ${isOpen ? "translate-x-0" : "-translate-x-full"}
+          md:translate-x-0
+        `}
+      >
+        <div className="px-6 py-6 border-b border-white/10">
+          {t("common.loading")}
+        </div>
       </aside>
     );
   }
 
   return (
     <>
-      {/* Fundo escurecido no mobile quando o menu está aberto */}
+      {/* Overlay do menu mobile */}
       {isOpen && (
         <div
           className="fixed inset-0 z-40 bg-black/50 md:hidden"
@@ -93,48 +157,69 @@ export function AsideEnterprise({ isOpen, onClose }: AsideEnterpriseProps) {
         />
       )}
 
-      <aside className={`
-        fixed inset-y-0 left-0 z-50 flex w-72 flex-col bg-blue-900 text-white transition-transform duration-300 ease-in-out
-        ${isOpen ? "translate-x-0" : "-translate-x-full"} 
-        md:translate-x-0
-      `}>
-        {/* Header do Aside com Botão Fechar no Mobile */}
-        <div className="px-6 py-6 border-b border-white/10 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-white/10">
+      {/* Menu lateral */}
+      <aside
+        className={`
+          fixed inset-y-0 left-0 z-50 flex w-72 flex-col
+          bg-blue-900 text-white transition-transform
+          duration-300 ease-in-out
+          ${isOpen ? "translate-x-0" : "-translate-x-full"}
+          md:translate-x-0
+        `}
+      >
+        {/* Header do Aside */}
+        <div className="shrink-0 px-6 py-6 border-b border-white/10 flex items-center justify-between">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white/10">
               <Building2 />
             </div>
+
             <div className="leading-tight min-w-0">
-              <p className="font-semibold truncate">{enterpriseData?.tradeName}</p>
-              <p className="text-xs text-white/70 truncate">{enterpriseData?.legalName}</p>
+              <p className="font-semibold truncate">
+                {enterpriseData?.tradeName}
+              </p>
+
+              <p className="text-xs text-white/70 truncate">
+                {enterpriseData?.legalName}
+              </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-2">
             <NotificationBell />
-            <button onClick={onClose} className="md:hidden text-white p-1">
+
+            <button
+              type="button"
+              onClick={onClose}
+              className="md:hidden text-white p-1"
+              aria-label={t("menu.closeMenu")}
+            >
               <X className="h-6 w-6" />
             </button>
           </div>
         </div>
 
         {/* Navegação */}
-        <nav className="flex-1 px-4 py-4 overflow-y-auto">
+        <nav className="flex-1 min-h-0 px-4 py-4 overflow-y-auto">
           <ul className="space-y-2">
-            {filteredNav.map(({ label, slug, icon }) => {
-              const href = slug === 'home' ? `${base}/${enterpriseId}` : `${base}/${slug}/${enterpriseId}`;
+            {filteredNav.map(({ labelKey, slug, icon }) => {
+              const href =
+                slug === "home"
+                  ? `${base}/${enterpriseId}`
+                  : `${base}/${slug}/${enterpriseId}`;
+
               const active = isActive(slug);
 
               return (
                 <li key={slug}>
                   <Link
                     href={href}
-                    onClick={onClose} // Fecha o menu ao clicar em um link no mobile
+                    onClick={onClose}
                     aria-current={active ? "page" : undefined}
                     className={itemCls(active)}
                   >
                     {icon}
-                    <span>{label}</span>
+                    <span>{t(labelKey)}</span>
                   </Link>
                 </li>
               );
@@ -143,7 +228,7 @@ export function AsideEnterprise({ isOpen, onClose }: AsideEnterpriseProps) {
         </nav>
 
         {/* Rodapé de Logout */}
-        <div className="mt-auto border-t border-white/10 p-4">
+        <div className="mt-auto shrink-0 border-t border-white/10 p-4">
           <button
             type="button"
             onClick={handleLogout}
@@ -151,9 +236,15 @@ export function AsideEnterprise({ isOpen, onClose }: AsideEnterpriseProps) {
             className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-white/10 px-3 py-2 text-sm font-medium hover:bg-white/20 disabled:opacity-60 transition-colors"
           >
             {isLoggingOut ? (
-              <><Loader2 className="h-4 w-4 animate-spin" /> Saindo...</>
+              <>
+                <Loader2 className="h-4 w-4 animate-spin" />
+                {t("menu.loggingOut")}
+              </>
             ) : (
-              <><LogOut className="h-4 w-4" /> Sair</>
+              <>
+                <LogOut className="h-4 w-4" />
+                {t("menu.logout")}
+              </>
             )}
           </button>
         </div>

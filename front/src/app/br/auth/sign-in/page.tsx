@@ -6,8 +6,9 @@ import { CandidateLogin } from "./candidate-login";
 import { EnterpriseLogin } from "./enterprise-login";
 import PartnerLogin from "./partner-login";
 import { MentorLogin } from "./mentor-login";
+import { TranslationTest } from "@/translations/TranslationTest";
 
-type SelectType = "candidato" | "empresa" | "parceiro" | "mentor";
+type SelectType = "candidato" | "empresa" | "parceiro" | "mentor" | "Tradutor";
 
 export default function SignIn() {
   const [selectType, setSelectType] =
@@ -30,6 +31,7 @@ export default function SignIn() {
     empresa: <EnterpriseLogin />,
     parceiro: <PartnerLogin />,
     mentor: <MentorLogin />,
+    Tradutor: <TranslationTest />,
   };
 
   return (

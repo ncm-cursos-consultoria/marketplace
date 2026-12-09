@@ -1,15 +1,19 @@
 "use client";
-import { useState } from "react";
+
 import { AsidePartner } from "@/components/partner/aside-partnert";
 import { UseUserPartner } from "@/context/user-partner.context";
-import { Menu } from "lucide-react";
+import { PrivateLayoutShell } from "@/components/layouts/PrivateLayoutShell";
+import { useTranslation } from "react-i18next";
 
-export default function LayoutPartner({ children }: { children: React.ReactNode }) {
+export default function LayoutPartner({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   const { userPartner } = UseUserPartner();
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const typeUser = userPartner?.type; 
+  const typeUser = userPartner?.type;
 
-  if (!typeUser) return null; 
+  if (!typeUser) return null;
 
   if (typeUser !== "PARTNER") {
     return (
@@ -20,20 +24,10 @@ export default function LayoutPartner({ children }: { children: React.ReactNode 
   }
 
   return (
-    <div className="min-h-screen">
-      {/* Gatilho Mobile */}
-      <header className="flex items-center p-4 bg-gray-900 text-white md:hidden">
-        <button onClick={() => setIsMenuOpen(true)}>
-          <Menu className="h-6 w-6" />
-        </button>
-      </header>
-
-      <AsidePartner isOpen={isMenuOpen} onClose={() => setIsMenuOpen(false)} />
-      
-      {/* Ajuste: m-[50px] para desktop apenas. No mobile m-4 ou p-4 */}
-      <main className="min-w-0 p-4 md:ml-[288px]">
-        {children}
-      </main>
-    </div>
+    <PrivateLayoutShell
+      sidebar={(props) => <AsidePartner {...props} />}
+    >
+      {children}
+    </PrivateLayoutShell>
   );
 }

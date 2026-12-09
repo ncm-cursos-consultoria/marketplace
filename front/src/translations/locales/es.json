@@ -1,0 +1,38 @@
+{
+  "common": {
+    "save": "Guardar",
+    "cancel": "Cancelar",
+    "loading": "Cargando..."
+  },
+  "login": {
+    "title": "Iniciar sesión",
+    "email": "Correo electrónico",
+    "password": "Contraseña",
+    "submit": "Acceder a mi cuenta",
+    "forgotPassword": "Olvidé mi contraseña",
+    "notPartner": "Tu usuario no es un socio"
+  },
+ "menu": {
+  "home": "Inicio",
+  "profile": "Mi perfil",
+  "behavioralTest": "Evaluación conductual",
+  "courses": "Cursos",
+  "jobs": "Vacantes",
+  "myApplications": "Mis postulaciones",
+  "myMentorships": "Mis mentorías",
+  "logout": "Cerrar sesión",
+  "loggingOut": "Cerrando sesión...",
+  "closeMenu": "Cerrar menú",
+  "myEnterprise": "Mi Empresa",
+  "myJobs": "Mis Vacantes",
+  "talentBase": "Banco de Talentos",
+  "coursePortfolio": "Portafolio de Cursos",
+  "inviteMentors": "Invitar Mentores",
+  "mySchedule": "Mi Agenda",
+  "availability": "Disponibilidad",
+  "myModules": "Mis Módulos",
+  "mentoringArea": "Área de Mentoría",
+  "mentor": "Mentor",
+  "endSession": "Cerrar sesión"
+  }
+}

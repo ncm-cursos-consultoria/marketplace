@@ -1,0 +1,38 @@
+{
+  "common": {
+    "save": "Salvar",
+    "cancel": "Cancelar",
+    "loading": "Carregando..."
+  },
+  "login": {
+    "title": "Entrar",
+    "email": "E-mail",
+    "password": "Senha",
+    "submit": "Acessar minha conta",
+    "forgotPassword": "Esqueci minha senha",
+    "notPartner": "Seu usuário não é parceiro"
+  },
+  "menu": {
+  "home": "Início",
+  "profile": "Meu perfil",
+  "behavioralTest": "Teste Comportamental",
+  "courses": "Cursos",
+  "jobs": "Vagas",
+  "myApplications": "Minhas Candidaturas",
+  "myMentorships": "Minhas Mentorias",
+  "logout": "Sair",
+  "loggingOut": "Saindo...",
+  "closeMenu": "Fechar menu",
+  "myEnterprise": "Minha Empresa",
+  "myJobs": "Minhas Vagas",
+  "talentBase": "Banco de Talentos",
+  "coursePortfolio": "Portfólio de Cursos",
+  "inviteMentors": "Convidar Mentores",
+  "mySchedule": "Minha Agenda",
+  "availability": "Disponibilidade",
+  "myModules": "Meus Módulos",
+  "mentoringArea": "Área de Mentoria",
+  "mentor": "Mentor",
+  "endSession": "Encerrar Sessão"
+  }
+}
