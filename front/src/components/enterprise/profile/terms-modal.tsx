@@ -10,7 +10,6 @@ import { EnterpriseData } from "@/types/enterprise";
 import { ApiAddress } from "@/types/address";
 import { formatAddress, formatCNPJ } from "@/utils/formatters";
 import { UseUserEnteprise } from "@/context/user-enterprise.context";
-import { PAYMENT_GATEWAY_NAME } from "@/lib/payment-provider";
 
 interface TermsModalProps {
     isOpen: boolean;
@@ -133,7 +132,7 @@ function ContractContent({ enterprise, address }: ContractContentProps) {
                 </p>
                 <p>
                     3.2. O pagamento será realizado por Cartão de Crédito, através do
-                    gateway de pagamento internacional <strong>{PAYMENT_GATEWAY_NAME}</strong>, conforme opção
+                    gateway de pagamento internacional DlocalGo ou Asaas, conforme opção
                     escolhida no momento da contratação.
                 </p>
                 <p>
