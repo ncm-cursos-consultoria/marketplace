@@ -25,7 +25,7 @@ export function EnterpriseTermsOfUse({ fullPage = false }: { fullPage?: boolean 
       <h3 className="font-bold text-md text-black mt-4">2. ASSINATURA MENSAL (Recursos Premium)</h3>
       <p>
         2.1. Para ter acesso aos <strong>Relatórios Comportamentais</strong> e <strong>Cursos</strong>, a CONTRATANTE pagará 
-        o valor mensal de <strong>R$ 499,00 (quatrocentos e noventa e nove reais)</strong>.
+        o valor mensal de <strong>R$ 549,00 (quinhentos e quarenta e nove reais)</strong>.
       </p>
       <p>
         2.2. O não pagamento acarreta a suspensão imediata do acesso a estes recursos específicos, mas não isenta a CONTRATANTE 
@@ -36,7 +36,7 @@ export function EnterpriseTermsOfUse({ fullPage = false }: { fullPage?: boolean 
         <h3 className="font-bold text-md text-black">3. TAXA DE SUCESSO (Contratação)</h3>
         <p className="text-black font-semibold mt-1">
           3.1. A CONTRATANTE reconhece que, para CADA candidato contratado através da intermediação da plataforma, 
-          deverá pagar à CONTRATADA o valor de 40% (quarenta por cento) do primeiro salário bruto do candidato.
+          deverá pagar à CONTRATADA o valor de 50% (cinquenta por cento) do primeiro salário bruto do candidato.
         </p>
         <p className="mt-1">
           3.2. Esta taxa é devida <strong>independentemente</strong> da empresa possuir ou não a assinatura mensal ativa.

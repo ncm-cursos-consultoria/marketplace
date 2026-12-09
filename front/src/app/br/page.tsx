@@ -234,8 +234,8 @@ export default function Home() {
                 <h3 className="text-xl font-semibold mb-3">Para empresas</h3>
                 <ul className="list-disc pl-5 space-y-2 text-gray-600">
                   <li>A publicação de vagas e o uso das ferramentas de recrutamento seguem as condições aceitas no cadastro empresarial.</li>
-                  <li>O acesso premium a relatórios comportamentais e cursos corporativos custa R$ 499,00 por mês, conforme os termos de adesão.</li>
-                  <li>Em caso de contratação de candidato intermediado pela plataforma, aplica-se taxa de sucesso de 40% do primeiro salário bruto, independentemente da assinatura premium.</li>
+                  <li>O acesso premium a relatórios comportamentais e cursos corporativos custa R$ 549,00 por mês, conforme os termos de adesão.</li>
+                  <li>Em caso de contratação de candidato intermediado pela plataforma, aplica-se taxa de sucesso de 50% do primeiro salário bruto, independentemente da assinatura premium.</li>
                   <li>As condições completas, inclusive vigência e rescisão, constam nos termos apresentados no cadastro e devem ser conferidas antes do aceite.</li>
                 </ul>
               </article>

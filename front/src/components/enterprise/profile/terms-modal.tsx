@@ -10,6 +10,7 @@ import { EnterpriseData } from "@/types/enterprise";
 import { ApiAddress } from "@/types/address";
 import { formatAddress, formatCNPJ } from "@/utils/formatters";
 import { UseUserEnteprise } from "@/context/user-enterprise.context";
+import { PAYMENT_GATEWAY_NAME } from "@/lib/payment-provider";
 
 interface TermsModalProps {
     isOpen: boolean;
@@ -128,11 +129,11 @@ function ContractContent({ enterprise, address }: ContractContentProps) {
                 <h3 className="font-semibold text-base">CLÁUSULA 3 – DO VALOR E FORMA DE PAGAMENTO</h3>
                 <p>
                     3.1. Pela assinatura mensal, a CONTRATANTE pagará à CONTRATADA o
-                    valor de <strong>R$ 499,00 (quatrocentos e noventa e nove reais)</strong> por mês.
+                    valor de <strong>R$ 549,00 (quinhentos e quarenta e nove reais)</strong> por mês.
                 </p>
                 <p>
                     3.2. O pagamento será realizado por Cartão de Crédito, através do
-                    gateway de pagamento internacional <strong>Stripe</strong>, conforme opção
+                    gateway de pagamento internacional <strong>{PAYMENT_GATEWAY_NAME}</strong>, conforme opção
                     escolhida no momento da contratação.
                 </p>
                 <p>
@@ -148,7 +149,7 @@ function ContractContent({ enterprise, address }: ContractContentProps) {
                 <p>
                     4.1. A CONTRATANTE reconhece que, para cada candidato contratado
                     através da intermediação da plataforma Marketplace das Oportunidades,
-                    deverá efetuar o repasse de <strong>40% (quarenta por cento)</strong> do valor
+                    deverá efetuar o repasse de <strong>50% (cinquenta por cento)</strong> do valor
                     bruto do primeiro salário do candidato contratado à CONTRATADA.
                 </p>
                 <p>

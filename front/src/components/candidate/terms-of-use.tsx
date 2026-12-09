@@ -24,7 +24,7 @@ export function TermsOfUseContent({ fullPage = false }: { fullPage?: boolean }) 
       </p>
       <ul className="list-disc pl-5 space-y-1">
         <li><strong>Acesso gratuito</strong> às vagas de emprego disponibilizadas;</li>
-        <li><strong>Acesso gratuito a 02 (dois) cursos</strong> de capacitação;</li>
+        <li><strong>Acesso gratuito a cursos</strong> de capacitação;</li>
         <li>Acesso opcional a cursos adicionais e mentorias especializadas, mediante contratação de planos pagos.</li>
       </ul>
       <p>
