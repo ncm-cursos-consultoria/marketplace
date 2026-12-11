@@ -11,12 +11,14 @@ import { toast } from "sonner";
 import { Loader2, Upload, Send, Clipboard } from "lucide-react";
 import { getUniqueJob } from "@/service/job/get-unique-job";
 import { getApplicationStatusStyle } from "@/service/job/get-all-jobs";
+import { useTranslation, Trans } from "react-i18next";
 
 interface modalCandidateProps {
   title: string;
 }
 
 export function ModalCandidate({ title }: modalCandidateProps) {
+  const { t } = useTranslation();
   const { userCandidate, isLoading: isLoadingUser } = UseUserCandidate();
   const qc = useQueryClient();
   const [cacheBuster, setCacheBuster] = useState(Date.now());
@@ -66,7 +68,7 @@ export function ModalCandidate({ title }: modalCandidateProps) {
       return data;
     },
     onSuccess: async () => {
-      toast.success("Currículo enviado com sucesso!");
+      toast.success(t("application.cvSuccess"));
       qc.invalidateQueries({ queryKey: ["userCandidate", userCandidate?.id] });
       if (file) {
         const objectUrl = URL.createObjectURL(file);
@@ -83,7 +85,7 @@ export function ModalCandidate({ title }: modalCandidateProps) {
       const msg =
         err?.response?.data?.message ||
         err?.message ||
-        "Erro ao enviar currículo.";
+        t("application.cvError");
       toast.error(msg);
     },
   });
@@ -93,7 +95,7 @@ export function ModalCandidate({ title }: modalCandidateProps) {
     mutationKey: ["job-opening", "submit", jobOpeningId, userCandidate?.id],
     mutationFn: async () => {
       if (!jobOpeningId || !userCandidate?.id) {
-        throw new Error("IDs inválidos para submissão.");
+        throw new Error(t("application.invalidIds"));
       }
       const { data } = await api.post(
         `/job-opening/${jobOpeningId}/submit/${userCandidate.id}`
@@ -101,7 +103,7 @@ export function ModalCandidate({ title }: modalCandidateProps) {
       return data;
     },
     onSuccess: () => {
-      toast.success("Candidatura enviada com sucesso!");
+      toast.success(t("application.submitSuccess"));
       qc.invalidateQueries({ queryKey: ["job-opening", jobOpeningId] });
       qc.invalidateQueries({ queryKey: ["applications", userCandidate?.id] });
       // window.location.reload();
@@ -110,7 +112,7 @@ export function ModalCandidate({ title }: modalCandidateProps) {
       const msg =
         err?.response?.data?.message ||
         err?.message ||
-        "Erro ao enviar candidatura.";
+        t("application.submitError");
       toast.error(msg);
     },
   });
@@ -118,11 +120,11 @@ export function ModalCandidate({ title }: modalCandidateProps) {
   function onSubmitUpload(e: React.FormEvent) {
     e.preventDefault();
     if (!file) {
-      toast.error("Selecione um arquivo PDF do seu currículo.");
+      toast.error(t("application.selectPdf"));
       return;
     }
     if (file.size > 10 * 1024 * 1024) {
-      toast.error("Arquivo muito grande. Máx: 10MB.");
+      t("application.fileTooLarge", { maxSize: 10 });
       return;
     }
 
@@ -163,8 +165,8 @@ export function ModalCandidate({ title }: modalCandidateProps) {
 
   return (
     <Modal
-      title="Candidatar-se"
-      headerTitle="Envie sua candidatura"
+      title={t("application.apply")}
+      headerTitle={t("application.modalTitle")}
       className="bg-blue-600 hover:bg-blue-700 rounded-md p-2 font-semibold text-white cursor-pointer"
     >
       {(isLoadingJob || isCheckingCandidate) ? (
@@ -202,10 +204,11 @@ export function ModalCandidate({ title }: modalCandidateProps) {
               )}
 
               <div className="rounded-lg border p-4 bg-blue-50">
-                <p className="text-sm">
-                  Ao prosseguir, sua candidatura será enviada para a vaga{" "}
-                  <strong>{title}</strong> usando seu currículo atual.
-                </p>
+                <Trans
+                  i18nKey="application.confirmation"
+                  values={{ jobTitle: title }}
+                  components={{ strong: <strong /> }}
+                />
               </div>
 
               <button

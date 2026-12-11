@@ -1,3 +1,5 @@
+"use client";
+
 import { useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -5,8 +7,11 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useLoginEnterprise } from "@/hooks/forms/login-enterprise";
 import Link from "next/link";
+import { useTranslation } from "react-i18next";
 
 export function EnterpriseLogin() {
+  const { t } = useTranslation();
+
   const [showPassword, setShowPassword] = useState(false);
   const { form, isPending, onSubmit } = useLoginEnterprise();
 
@@ -18,17 +23,26 @@ export function EnterpriseLogin() {
 
   return (
     <div className="w-full">
-      <form className="flex flex-col gap-6 w-full" onSubmit={handleSubmit(onSubmit)}>
+      <form
+        className="flex flex-col gap-6 w-full"
+        onSubmit={handleSubmit(onSubmit)}
+      >
+        {/* Campo de e-mail */}
         <div className="flex flex-col gap-1">
-          <Label>Email Corporativo</Label>
+          <Label htmlFor="enterprise-email">
+            {t("login.corporateEmail")}
+          </Label>
+
           <Input
+            id="enterprise-email"
             type="email"
             className="border border-neutral-300 w-full"
-            placeholder="Digite seu email"
+            placeholder={t("login.emailPlaceholder")}
             autoComplete="email"
             aria-invalid={!!errors.email}
             {...register("email")}
           />
+
           {errors.email && (
             <span className="text-sm text-red-600">
               {errors.email.message as string}
@@ -36,19 +50,31 @@ export function EnterpriseLogin() {
           )}
         </div>
 
+        {/* Campo de senha */}
         <div className="flex flex-col gap-1">
-          <Label>Senha</Label>
-          <div className="relative"> {/* Container relativo para posicionar o ícone */}
+          <Label htmlFor="enterprise-password">
+            {t("login.password")}
+          </Label>
+
+          <div className="relative">
             <Input
-              type={showPassword ? "text" : "password"} // Alterna o tipo do input
-              className="border border-neutral-300 w-full pr-10" // pr-10 para não sobrepor o texto ao ícone
-              placeholder="Digite sua senha"
+              id="enterprise-password"
+              type={showPassword ? "text" : "password"}
+              className="border border-neutral-300 w-full pr-10"
+              placeholder={t("login.passwordPlaceholder")}
               autoComplete="current-password"
+              aria-invalid={!!errors.password}
               {...register("password")}
             />
+
             <button
-              type="button" // IMPORTANTE: tipo button para não submeter o form
+              type="button"
               onClick={() => setShowPassword(!showPassword)}
+              aria-label={
+                showPassword
+                  ? t("login.hidePassword")
+                  : t("login.showPassword")
+              }
               className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-500 hover:text-neutral-700 transition-colors"
             >
               {showPassword ? (
@@ -58,21 +84,28 @@ export function EnterpriseLogin() {
               )}
             </button>
           </div>
+
           {errors.password && (
             <span className="text-sm text-red-600">
               {errors.password.message as string}
             </span>
           )}
 
+          {/* Recuperação de senha */}
           <div className="flex justify-end -mt-2">
-            <Button variant="link" asChild className="p-0 h-auto text-sm text-blue-600">
+            <Button
+              variant="link"
+              asChild
+              className="p-0 h-auto text-sm text-blue-600"
+            >
               <Link href="/br/auth/forgot-password">
-                Esqueceu sua senha?
+                {t("login.forgotPasswordQuestion")}
               </Link>
             </Button>
           </div>
         </div>
 
+        {/* Autenticação */}
         <div className="flex flex-col gap-4 items-center">
           {errors.root && (
             <p className="text-sm font-medium text-red-600 text-center">
@@ -85,7 +118,9 @@ export function EnterpriseLogin() {
             type="submit"
             disabled={isPending}
           >
-            {isPending ? "Carregando..." : "Entrar"}
+            {isPending
+              ? t("common.loading")
+              : t("login.title")}
           </Button>
         </div>
       </form>

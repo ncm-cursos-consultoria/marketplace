@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { StatCard } from "../complementary/stat-card";
 import { UseUserPartner } from "@/context/user-partner.context";
+import { useTranslation } from "react-i18next";
 
 function ProgressRow({ label, percent }: { label: string; percent: number }) {
   const pct = Math.max(0, Math.min(100, Math.round(percent)));
@@ -39,6 +40,7 @@ function ProgressRow({ label, percent }: { label: string; percent: number }) {
 
 export default function PartnerPanel() {
   const { userPartner } = UseUserPartner()
+  const { t } = useTranslation();
   const totalJobOpening = 42;
   const totalJobOpeningFilled = 27;
   const totalEnterprise = 18;
@@ -51,27 +53,27 @@ export default function PartnerPanel() {
   const courses = [
     {
       id: 1,
-      name: "Inteligência Emocional",
+      nameKey: "municipality.courses.emotionalIntelligence",
       completed: 96,
     },
     {
       id: 2,
-      name: "Excel e Ferramentas Office",
+      nameKey: "municipality.courses.excelOffice",
       completed: 80,
     },
     {
       id: 3,
-      name: "Comunicação Profissional",
+      nameKey: "municipality.courses.professionalCommunication",
       completed: 64,
     },
     {
       id: 4,
-      name: "Gestão de Pessoas",
+      nameKey: "municipality.courses.peopleManagement",
       completed: 48,
     },
     {
       id: 5,
-      name: "Liderança e Desenvolvimento",
+      nameKey: "municipality.courses.leadershipDevelopment",
       completed: 32,
     },
   ];
@@ -100,96 +102,99 @@ export default function PartnerPanel() {
     ? Math.round((totalCompletedCourses / totalCourseEnrollments) * 100)
     : 0;    
 
-  return (
+    return (
     <div className="w-full min-w-0 px-4 py-6 sm:px-6">
       <div className="mb-6 flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-semibold">
-            PAINEL DE CONTROLE PREFEITURA
+            {t("municipality.title")}
           </h1>
+
           <p className="text-sm text-neutral-600">
-            Acompanhe as contratações, vagas e cadastros em um só lugar.
+            {t("municipality.subtitle")}
           </p>
         </div>
       </div>
+
+      {/* Indicadores principais */}
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
         <StatCard
-          title="Empresas ativas"
+          title={t("municipality.indicators.activeCompanies")}
           value={totalEnterprise}
           icon={<Building2 className="h-5 w-5 text-neutral-700" />}
-          helper="Total de empresas participantes"
+          helper={t("municipality.indicators.activeCompaniesHelper")}
         />
 
         <StatCard
-          title="Vagas abertas"
+          title={t("municipality.indicators.openJobs")}
           value={totalJobOpening}
           icon={<Briefcase className="h-5 w-5 text-neutral-700" />}
-          helper="Posições disponibilizadas"
+          helper={t("municipality.indicators.openJobsHelper")}
         />
 
         <StatCard
-          title="Vagas preenchidas"
+          title={t("municipality.indicators.filledJobs")}
           value={totalJobOpeningFilled}
           icon={<CheckCircle2 className="h-5 w-5 text-neutral-700" />}
-          helper="Contratações concluídas"
+          helper={t("municipality.indicators.filledJobsHelper")}
           progressPercent={fillRate}
         />
 
         <StatCard
-          title="Candidatos cadastrados"
+          title={t("municipality.indicators.registeredCandidates")}
           value={totalUserCandidate}
           icon={<Users className="h-5 w-5 text-neutral-700" />}
-          helper="Base de talentos"
+          helper={t("municipality.indicators.registeredCandidatesHelper")}
         />
 
         <StatCard
-          title="Candidatos contratados"
+          title={t("municipality.indicators.hiredCandidates")}
           value={totalUserCandidateSelected}
           icon={<UserCheck2 className="h-5 w-5 text-neutral-700" />}
-          helper="Total de contratações"
+          helper={t("municipality.indicators.hiredCandidatesHelper")}
           progressPercent={hireRate}
         />
 
         <StatCard
-          title="Índice empregabilidade do marketplace"
+          title={t("municipality.indicators.employabilityRate")}
           value={`${hireRate}%`}
           icon={<TrendingUp className="h-5 w-5 text-neutral-700" />}
-          helper="(Contratados / Cadastrados)"
+          helper={t("municipality.indicators.employabilityRateHelper")}
         />
 
         {/* Indicadores de cursos */}
-
         <StatCard
-          title="Cursos disponíveis"
+          title={t("municipality.indicators.availableCourses")}
           value={totalCourses}
           icon={<BookOpen className="h-5 w-5 text-neutral-700" />}
-          helper="Total de cursos ativos na plataforma"
+          helper={t("municipality.indicators.availableCoursesHelper")}
         />
 
         <StatCard
-          title="Inscrições em cursos"
+          title={t("municipality.indicators.courseEnrollments")}
           value={totalCourseEnrollments}
           icon={<GraduationCap className="h-5 w-5 text-neutral-700" />}
-          helper="Total de inscrições realizadas"
+          helper={t("municipality.indicators.courseEnrollmentsHelper")}
         />
 
         <StatCard
-          title="Cursos concluídos"
+          title={t("municipality.indicators.completedCourses")}
           value={totalCompletedCourses}
           icon={<Award className="h-5 w-5 text-neutral-700" />}
-          helper="Total de conclusões registradas"
+          helper={t("municipality.indicators.completedCoursesHelper")}
           progressPercent={courseCompletionRate}
         />
       </div>
 
+      {/* Informações profissionais */}
       <section className="mt-10">
         <div className="mb-4">
           <h2 className="text-lg font-semibold">
-            Informações profissionais relevantes
+            {t("municipality.professionalInfo.title")}
           </h2>
+
           <p className="text-sm text-neutral-600">
-            Indicadores de mercado e perfil dos candidatos (exemplo
-            ilustrativo).
+            {t("municipality.professionalInfo.subtitle")}
           </p>
         </div>
 
@@ -197,32 +202,38 @@ export default function PartnerPanel() {
           {/* Resumo */}
           <div className="rounded-2xl border bg-white p-4 shadow-sm">
             <h3 className="mb-3 text-sm font-medium text-neutral-700">
-              Resumo
+              {t("municipality.professionalInfo.summary")}
             </h3>
 
             <div className="mb-3 flex items-center justify-between rounded-xl border bg-neutral-50 px-3 py-2">
               <div>
                 <p className="text-xs font-medium text-neutral-600">
-                  Tempo médio até contratação
+                  {t("municipality.professionalInfo.averageHiringTime")}
                 </p>
+
                 <p className="text-[11px] text-neutral-500">
-                  Da candidatura à admissão
+                  {t("municipality.professionalInfo.hiringTimeHelper")}
                 </p>
               </div>
+
               <span className="text-sm font-semibold text-neutral-800">
-                16 dias
+                {t("municipality.professionalInfo.days", {
+                  count: 16,
+                })}
               </span>
             </div>
 
             <div className="mb-3 flex items-center justify-between rounded-xl border bg-neutral-50 px-3 py-2">
               <div>
                 <p className="text-xs font-medium text-neutral-600">
-                  Faixa salarial média
+                  {t("municipality.professionalInfo.averageSalary")}
                 </p>
+
                 <p className="text-[11px] text-neutral-500">
-                  Predominante em nível Pleno
+                  {t("municipality.professionalInfo.salaryHelper")}
                 </p>
               </div>
+
               <span className="text-sm font-semibold text-neutral-800">
                 R$ 5.800
               </span>
@@ -231,14 +242,21 @@ export default function PartnerPanel() {
             <div className="flex items-center justify-between rounded-xl border bg-neutral-50 px-3 py-2">
               <div>
                 <p className="text-xs font-medium text-neutral-600">
-                  Senioridade predominante
+                  {t("municipality.professionalInfo.predominantSeniority")}
                 </p>
+
                 <p className="text-[11px] text-neutral-500">
-                  Júnior 28% · Sênior 17%
+                  {t("municipality.professionalInfo.seniorityDistribution", {
+                    junior: 28,
+                    senior: 17,
+                  })}
                 </p>
               </div>
+
               <span className="text-sm font-semibold text-neutral-800">
-                Pleno (55%)
+                {t("municipality.professionalInfo.midLevel", {
+                  percent: 55,
+                })}
               </span>
             </div>
           </div>
@@ -246,44 +264,74 @@ export default function PartnerPanel() {
           {/* Modelo de trabalho */}
           <div className="rounded-2xl border bg-white p-4 shadow-sm">
             <h3 className="mb-3 text-sm font-medium text-neutral-700">
-              Modelo de trabalho
+              {t("municipality.professionalInfo.workModel")}
             </h3>
-            <ProgressRow label="Híbrido" percent={48} />
-            <ProgressRow label="Presencial" percent={32} />
-            <ProgressRow label="Remoto" percent={20} />
+
+            <ProgressRow
+              label={t("municipality.professionalInfo.hybrid")}
+              percent={48}
+            />
+
+            <ProgressRow
+              label={t("municipality.professionalInfo.onSite")}
+              percent={32}
+            />
+
+            <ProgressRow
+              label={t("municipality.professionalInfo.remote")}
+              percent={20}
+            />
           </div>
 
           {/* Setores */}
           <div className="rounded-2xl border bg-white p-4 shadow-sm">
             <h3 className="mb-3 text-sm font-medium text-neutral-700">
-              Setores com mais contratações
+              {t("municipality.professionalInfo.topSectors")}
             </h3>
-            <ProgressRow label="Tecnologia" percent={38} />
-            <ProgressRow label="Administração" percent={22} />
-            <ProgressRow label="Saúde" percent={14} />
+
+            <ProgressRow
+              label={t("municipality.professionalInfo.technology")}
+              percent={38}
+            />
+
+            <ProgressRow
+              label={t("municipality.professionalInfo.administration")}
+              percent={22}
+            />
+
+            <ProgressRow
+              label={t("municipality.professionalInfo.health")}
+              percent={14}
+            />
           </div>
 
           {/* Habilidades */}
           <div className="rounded-2xl border bg-white p-4 shadow-sm lg:col-span-3">
             <h3 className="mb-3 text-sm font-medium text-neutral-700">
-              Habilidades mais demandadas
+              {t("municipality.professionalInfo.topSkills")}
             </h3>
+
             <div className="flex flex-wrap gap-2">
               <span className="rounded-full bg-neutral-100 px-3 py-1 text-xs font-medium text-neutral-700">
                 TypeScript
               </span>
+
               <span className="rounded-full bg-neutral-100 px-3 py-1 text-xs font-medium text-neutral-700">
                 React
               </span>
+
               <span className="rounded-full bg-neutral-100 px-3 py-1 text-xs font-medium text-neutral-700">
                 Node.js
               </span>
+
               <span className="rounded-full bg-neutral-100 px-3 py-1 text-xs font-medium text-neutral-700">
                 SQL
               </span>
+
               <span className="rounded-full bg-neutral-100 px-3 py-1 text-xs font-medium text-neutral-700">
-                Gestão de Projetos
+                {t("municipality.professionalInfo.projectManagement")}
               </span>
+
               <span className="rounded-full bg-neutral-100 px-3 py-1 text-xs font-medium text-neutral-700">
                 Figma
               </span>
@@ -295,11 +343,11 @@ export default function PartnerPanel() {
             <div className="mb-4 flex items-center justify-between">
               <div>
                 <h3 className="text-sm font-medium text-neutral-700">
-                  Cursos mais realizados
+                  {t("municipality.courses.title")}
                 </h3>
 
                 <p className="mt-1 text-xs text-neutral-500">
-                  Cursos com maior número de conclusões pelos candidatos
+                  {t("municipality.courses.subtitle")}
                 </p>
               </div>
 
@@ -310,11 +358,13 @@ export default function PartnerPanel() {
               <div key={course.id} className="mb-4">
                 <div className="mb-1 flex items-center justify-between gap-2 text-xs">
                   <span className="text-neutral-700">
-                    {course.name}
+                    {t(course.nameKey)}
                   </span>
 
                   <span className="font-medium text-neutral-700">
-                    {course.completed} conclusões
+                    {t("municipality.courses.completions", {
+                      count: course.completed,
+                    })}
                   </span>
                 </div>
 
@@ -333,4 +383,4 @@ export default function PartnerPanel() {
       </section>
     </div>
   );
-}
+}  

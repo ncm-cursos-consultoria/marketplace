@@ -7,8 +7,11 @@ import { Input } from "@/components/ui/input";
 import { useLoginMentor } from "@/hooks/forms/login-mentor";
 import { Label } from "@/components/ui/label";
 import Link from "next/link";
+import { useTranslation } from "react-i18next";
 
 export function MentorLogin() {
+  const { t } = useTranslation();
+
   const [showPassword, setShowPassword] = useState(false);
   const { form, isPending, onSubmit } = useLoginMentor();
 
@@ -20,17 +23,26 @@ export function MentorLogin() {
 
   return (
     <div className="w-full">
-      <form className="flex flex-col gap-6 w-full" onSubmit={handleSubmit(onSubmit)}>
+      <form
+        className="flex flex-col gap-6 w-full"
+        onSubmit={handleSubmit(onSubmit)}
+      >
+        {/* Campo de e-mail */}
         <div className="flex flex-col gap-1">
-          <Label>Email</Label>
+          <Label htmlFor="mentor-email">
+            {t("login.email")}
+          </Label>
+
           <Input
+            id="mentor-email"
             type="email"
             className="border border-neutral-300 w-full"
-            placeholder="Digite seu email"
+            placeholder={t("login.emailPlaceholder")}
             autoComplete="email"
             aria-invalid={!!errors.email}
             {...register("email")}
           />
+
           {errors.email && (
             <span className="text-sm text-red-600">
               {errors.email.message as string}
@@ -38,19 +50,31 @@ export function MentorLogin() {
           )}
         </div>
 
+        {/* Campo de senha */}
         <div className="flex flex-col gap-1">
-          <Label>Senha</Label>
-          <div className="relative"> {/* Container relativo para posicionar o ícone */}
+          <Label htmlFor="mentor-password">
+            {t("login.password")}
+          </Label>
+
+          <div className="relative">
             <Input
-              type={showPassword ? "text" : "password"} // Alterna o tipo do input
-              className="border border-neutral-300 w-full pr-10" // pr-10 para não sobrepor o texto ao ícone
-              placeholder="Digite sua senha"
+              id="mentor-password"
+              type={showPassword ? "text" : "password"}
+              className="border border-neutral-300 w-full pr-10"
+              placeholder={t("login.passwordPlaceholder")}
               autoComplete="current-password"
+              aria-invalid={!!errors.password}
               {...register("password")}
             />
+
             <button
-              type="button" // IMPORTANTE: tipo button para não submeter o form
+              type="button"
               onClick={() => setShowPassword(!showPassword)}
+              aria-label={
+                showPassword
+                  ? t("login.hidePassword")
+                  : t("login.showPassword")
+              }
               className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-500 hover:text-neutral-700 transition-colors"
             >
               {showPassword ? (
@@ -60,21 +84,28 @@ export function MentorLogin() {
               )}
             </button>
           </div>
+
           {errors.password && (
             <span className="text-sm text-red-600">
               {errors.password.message as string}
             </span>
           )}
 
+          {/* Recuperação de senha */}
           <div className="flex justify-end -mt-2">
-            <Button variant="link" asChild className="p-0 h-auto text-sm text-blue-600">
+            <Button
+              variant="link"
+              asChild
+              className="p-0 h-auto text-sm text-blue-600"
+            >
               <Link href="/br/auth/forgot-password">
-                Esqueceu sua senha?
+                {t("login.forgotPasswordQuestion")}
               </Link>
             </Button>
           </div>
         </div>
 
+        {/* Autenticação */}
         <div className="flex flex-col gap-4 items-center">
           {errors.root && (
             <p className="text-sm font-medium text-red-600 text-center">
@@ -87,7 +118,9 @@ export function MentorLogin() {
             type="submit"
             disabled={isPending}
           >
-            {isPending ? "Carregando..." : "Entrar"}
+            {isPending
+              ? t("common.loading")
+              : t("login.title")}
           </Button>
         </div>
       </form>

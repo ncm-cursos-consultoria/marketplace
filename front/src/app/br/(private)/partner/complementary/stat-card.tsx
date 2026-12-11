@@ -18,9 +18,11 @@ export function StatCard({
 
   return (
     <div className="flex w-full flex-col gap-3 rounded-2xl border bg-white p-4 shadow-sm transition hover:shadow-md">
-      <div className="flex items-center justify-between">
-        <span className="text-sm font-medium text-neutral-600">{title}</span>
-        <div className="grid h-9 w-9 place-items-center rounded-xl bg-neutral-100">
+      <div className="flex items-center justify-between gap-3">
+        <span className="min-w-0 break-words text-sm font-medium text-neutral-600">
+          {title}
+        </span>
+        <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-neutral-100">
           {icon}
         </div>
       </div>
