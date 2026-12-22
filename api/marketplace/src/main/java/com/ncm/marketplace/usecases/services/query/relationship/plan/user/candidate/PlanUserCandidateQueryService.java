@@ -24,6 +24,11 @@ public class PlanUserCandidateQueryService {
         return planUserCandidateRepository.findAll();
     }
 
+    /** Planos com vencimento hoje ou antes (a renovação cobra no dia do vencimento). */
+    public Set<PlanUserCandidate> findAllDueUntilToday() {
+        return planUserCandidateRepository.findAllByEndDateBefore(LocalDate.now().plusDays(1));
+    }
+
     public Set<PlanUserCandidate> findAllByDueEndDate() {
         return planUserCandidateRepository.findAllByEndDateBefore(LocalDate.now());
     }

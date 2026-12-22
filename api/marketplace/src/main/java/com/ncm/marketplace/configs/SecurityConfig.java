@@ -51,7 +51,8 @@ public class SecurityConfig {
                                 "/enterprise/with-user",
                                 "/partner/with-enterprise-and-user",
                                 "/user/mentor",
-                                "/stripe/webhook",
+                                "/dlocalgo/webhook",
+                                "/asaas/webhook",
                                 "/candidate-lead/batch"
                         ).permitAll()
                         .requestMatchers(HttpMethod.GET, "/manual-pix/admin/pending").permitAll()

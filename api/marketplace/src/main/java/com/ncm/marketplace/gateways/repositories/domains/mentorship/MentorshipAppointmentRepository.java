@@ -30,4 +30,6 @@ public interface MentorshipAppointmentRepository extends JpaRepository<Mentorshi
             @Param("start") Instant start,
             @Param("end") Instant end
     );
+
+    java.util.Optional<com.ncm.marketplace.domains.mentorship.MentorshipAppointment> findByAsaasCheckoutId(String asaasCheckoutId);
 }

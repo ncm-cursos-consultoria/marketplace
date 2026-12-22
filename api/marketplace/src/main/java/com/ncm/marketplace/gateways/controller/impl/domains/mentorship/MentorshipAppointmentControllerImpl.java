@@ -8,8 +8,7 @@ import com.ncm.marketplace.gateways.dtos.requests.domains.mentorship.appointment
 import com.ncm.marketplace.gateways.dtos.requests.domains.mentorship.appointment.UpdateMentorshipAppointmentStatusRequest;
 import com.ncm.marketplace.gateways.dtos.responses.domains.mentorship.MentorshipAppointmentResponse;
 import com.ncm.marketplace.usecases.interfaces.mentorship.MentorshipAppointmentService;
-import com.ncm.marketplace.usecases.services.subscription.SubscriptionService;
-import com.stripe.exception.StripeException;
+import com.ncm.marketplace.usecases.services.payment.gateway.PaymentService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -28,7 +27,7 @@ import java.util.Map;
 @Tag(name = "Mentor Appointment")
 public class MentorshipAppointmentControllerImpl implements MentorshipAppointmentController {
     private final MentorshipAppointmentService mentorshipAppointmentService;
-    private final SubscriptionService subscriptionService;
+    private final PaymentService paymentService;
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
@@ -47,7 +46,7 @@ public class MentorshipAppointmentControllerImpl implements MentorshipAppointmen
     @PatchMapping("/{id}/status")
     @ResponseStatus(HttpStatus.OK)
     @Override
-    public ResponseEntity<Void> updateStatus(@PathVariable String id, @RequestBody @Valid UpdateMentorshipAppointmentStatusRequest request) throws IOException, StripeException {
+    public ResponseEntity<Void> updateStatus(@PathVariable String id, @RequestBody @Valid UpdateMentorshipAppointmentStatusRequest request) throws IOException {
         mentorshipAppointmentService.updateStatus(id,request);
         return ResponseEntity.noContent().build();
     }
@@ -78,8 +77,10 @@ public class MentorshipAppointmentControllerImpl implements MentorshipAppointmen
     @ResponseStatus(HttpStatus.CREATED)
     @Operation(summary = "Pay for the mentorship")
     @Override
-    public ResponseEntity<Map<String, String>> createMentorshipPayment(@PathVariable String id) throws StripeException {
-        return ResponseEntity.ok(subscriptionService.createMentorshipPayment(id));
+    public ResponseEntity<Map<String, String>> createMentorshipPayment(
+            @PathVariable String id,
+            @RequestParam(value = "paymentCountry", required = false) String paymentCountry) {
+        return ResponseEntity.ok(paymentService.createMentorshipPayment(id, paymentCountry));
     }
 
     @PatchMapping("/{id}/enter/candidate")
@@ -109,3 +110,4 @@ public class MentorshipAppointmentControllerImpl implements MentorshipAppointmen
         return ResponseEntity.noContent().build();
     }
 }
+

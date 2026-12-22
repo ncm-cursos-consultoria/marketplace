@@ -12,8 +12,6 @@ import com.ncm.marketplace.usecases.services.query.catalog.ModuleQueryService;
 import com.ncm.marketplace.usecases.services.query.enterprises.EnterpriseQueryService;
 import com.ncm.marketplace.usecases.services.query.user.UserMentorQueryService;
 import com.ncm.marketplace.usecases.services.specification.catalog.ModuleSpecification;
-import com.ncm.marketplace.usecases.services.subscription.SubscriptionService;
-import com.stripe.exception.StripeException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.jpa.domain.Specification;
@@ -34,7 +32,6 @@ public class CrudModuleImpl implements CrudModule {
     private final ModuleCommandService moduleCommandService;
     private final ModuleSpecification moduleSpecification;
     private final UserMentorQueryService userMentorQueryService;
-    private final SubscriptionService subscriptionService;
 
     @Transactional
     @Override
@@ -45,13 +42,6 @@ public class CrudModuleImpl implements CrudModule {
             module.setMentor(mentor);
         }
         module = moduleCommandService.save(module);
-        if (module.getHasMentorship()) {
-            try {
-                subscriptionService.createMentorshipProduct(module);
-            } catch (StripeException e) {
-                throw new RuntimeException(e);
-            }
-        }
         return toResponse(module);
     }
 
@@ -70,31 +60,9 @@ public class CrudModuleImpl implements CrudModule {
         module.setDescription(request.getDescription() != null ? request.getDescription() : module.getDescription());
         module.setHasMentorship(request.getHasMentorship() != null ? request.getHasMentorship() : module.getHasMentorship());
         module.setFreePlan(request.getFreePlan() != null ? request.getFreePlan() : module.getFreePlan());
-        Boolean createProduct = Boolean.FALSE;
-        Boolean updatePrice = Boolean.FALSE;
-        if (module.getHasMentorship()) {
-            if (!hasStripeProduct(module)) {
-                createProduct = Boolean.TRUE;
-            } else if (!request.getMentorshipValuePerHour().equals(module.getMentorshipValuePerHour())) {
-                module.setMentorshipValuePerHour(request.getMentorshipValuePerHour());
-                updatePrice = Boolean.TRUE;
-            }
-        }
-
-        if (createProduct) {
-            try {
-                subscriptionService.createMentorshipProduct(module);
-            } catch (StripeException e) {
-                throw new RuntimeException(e);
-            }
-        }
-
-        if (updatePrice) {
-            try {
-                subscriptionService.updateMentorshipPrice(module);
-            } catch (StripeException e) {
-                throw new RuntimeException(e);
-            }
+        // O valor da mentoria é calculado na hora do checkout; não há mais produto/preço no gateway
+        if (module.getHasMentorship() && request.getMentorshipValuePerHour() != null) {
+            module.setMentorshipValuePerHour(request.getMentorshipValuePerHour());
         }
 
         return toResponse(moduleCommandService.save(module));
@@ -137,11 +105,6 @@ public class CrudModuleImpl implements CrudModule {
         module.setMentor(mentor);
         module.setHasMentor(Boolean.TRUE);  // ← garante imediato, o @PreUpdate confirma
         return toResponse(moduleCommandService.save(module));  // ← estava sem o .save()!
-    }
-
-    @Override
-    public Boolean hasStripeProduct(Module module) {
-        return module.getStripeProductId() != null && !module.getStripeProductId().isEmpty();
     }
 
 //    @Override

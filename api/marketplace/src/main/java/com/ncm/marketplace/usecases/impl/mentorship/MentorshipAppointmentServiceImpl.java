@@ -2,6 +2,7 @@ package com.ncm.marketplace.usecases.impl.mentorship;
 
 import com.ncm.marketplace.domains.catalog.Module;
 import com.ncm.marketplace.domains.enums.AppointmentStatusEnum;
+import com.ncm.marketplace.domains.enums.PaymentProviderEnum;
 import com.ncm.marketplace.domains.mentorship.MentorshipAppointment;
 import com.ncm.marketplace.domains.user.UserMentor;
 import com.ncm.marketplace.domains.user.candidate.UserCandidate;
@@ -21,7 +22,6 @@ import com.ncm.marketplace.usecases.services.query.user.UserMentorQueryService;
 import com.ncm.marketplace.usecases.services.query.user.candidate.UserCandidateQueryService;
 import com.ncm.marketplace.usecases.services.specification.mentorship.MentorshipAppointmentSpecification;
 import com.ncm.marketplace.usecases.services.subscription.MentorshipFinishingService;
-import com.stripe.exception.StripeException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.jpa.domain.Specification;
@@ -34,6 +34,7 @@ import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
+import java.util.function.Consumer;
 
 import static com.ncm.marketplace.gateways.mappers.mentorship.MentorshipAppointmentMapper.*;
 
@@ -138,7 +139,7 @@ public class MentorshipAppointmentServiceImpl implements MentorshipAppointmentSe
 
     @Transactional
     @Override
-    public void updateStatus(String id, UpdateMentorshipAppointmentStatusRequest request) throws IOException, StripeException {
+    public void updateStatus(String id, UpdateMentorshipAppointmentStatusRequest request) throws IOException {
         MentorshipAppointment appointment = mentorshipAppointmentQueryService.findByIdOrThrow(id);
         String candidateName = appointment.getCandidate().getFullName();
         String candidateEmail = appointment.getCandidate().getEmail();
@@ -173,9 +174,8 @@ public class MentorshipAppointmentServiceImpl implements MentorshipAppointmentSe
                 emailService.sendCandidateAppointmentCanceled(candidateEmail, moduleTitle);
                 notificationService.saveMentorshipCanceledNotification(appointment.getMentor().getId(), appointment.getModule().getTitle(), appointment.getCancellationReason());
                 if (oldStatus == AppointmentStatusEnum.PAID || oldStatus == AppointmentStatusEnum.CONFIRMED) {
-                    if (appointment.getStripePaymentIntentId() != null) {
-                        mentorshipFinishingService.refund(appointment.getId());
-                    }
+                    // Escolhe o gateway pelo provedor gravado no agendamento; mentoria gratuita não tem o que reembolsar
+                    mentorshipFinishingService.refund(appointment);
                 }
             }
             case CANCELED_BY_MENTOR -> {
@@ -185,9 +185,8 @@ public class MentorshipAppointmentServiceImpl implements MentorshipAppointmentSe
                 emailService.sendMentorCanceledByStudent(mentorEmail,mentorName,candidateName,moduleTitle,dateFormatted, startTimeFormatted);
                 notificationService.saveMentorshipCanceledNotification(appointment.getCandidate().getId(), appointment.getModule().getTitle(), appointment.getCancellationReason());
                 if (oldStatus == AppointmentStatusEnum.PAID || oldStatus == AppointmentStatusEnum.CONFIRMED) {
-                    if (appointment.getStripePaymentIntentId() != null) {
-                        mentorshipFinishingService.refund(appointment.getId());
-                    }
+                    // Escolhe o gateway pelo provedor gravado no agendamento; mentoria gratuita não tem o que reembolsar
+                    mentorshipFinishingService.refund(appointment);
                 }
             }
             case COMPLETED -> {
@@ -200,14 +199,36 @@ public class MentorshipAppointmentServiceImpl implements MentorshipAppointmentSe
     @Transactional
     @Override
     public void confirmPayment(String appointmentId, String paymentIntentId) throws IOException {
+        markAsPaid(appointmentId, appointment -> appointment.setStripePaymentIntentId(paymentIntentId));
+    }
+
+    @Transactional
+    @Override
+    public void confirmPaymentDLocalGo(String appointmentId, String dlocalPaymentId) throws IOException {
+        markAsPaid(appointmentId, appointment -> {
+            appointment.setPaymentProvider(PaymentProviderEnum.DLOCALGO);
+            appointment.setDlocalPaymentId(dlocalPaymentId);
+        });
+    }
+
+    @Override
+    @Transactional
+    public void confirmPaymentAsaas(String appointmentId, String asaasPaymentId) throws IOException {
+        markAsPaid(appointmentId, appointment -> {
+            appointment.setPaymentProvider(PaymentProviderEnum.ASAAS);
+            appointment.setAsaasPaymentId(asaasPaymentId);
+        });
+    }
+
+    private void markAsPaid(String appointmentId, Consumer<MentorshipAppointment> recordPayment) throws IOException {
         MentorshipAppointment appointment = mentorshipAppointmentQueryService.findByIdOrThrow(appointmentId);
         // Fluxo invertido: o pagamento é feito antes da confirmação do mentor.
         // Aqui só marcamos como PAGO e avisamos o mentor que ele precisa confirmar.
         // O link da reunião só é gerado quando o mentor confirmar (ver updateStatus/CONFIRMED).
         appointment.setStatus(AppointmentStatusEnum.PAID);
-        appointment.setStripePaymentIntentId(paymentIntentId);
+        recordPayment.accept(appointment);
         // Assim como em save(), e-mail/notificação são apoio e não podem reverter
-        // a confirmação do pagamento (chamada tanto pelo webhook do Stripe quanto
+        // a confirmação do pagamento (chamada tanto pelo webhook do gateway quanto
         // pela confirmação direta de mentorias gratuitas).
         try {
             emailService.sendCandidatePaymentConfirmed(appointment.getCandidate().getEmail(), appointment.getModule().getTitle());
@@ -288,4 +309,3 @@ public class MentorshipAppointmentServiceImpl implements MentorshipAppointmentSe
                 message);
     }
 }
-

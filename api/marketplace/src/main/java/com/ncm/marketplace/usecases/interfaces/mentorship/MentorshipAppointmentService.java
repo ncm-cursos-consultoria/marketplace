@@ -6,7 +6,6 @@ import com.ncm.marketplace.gateways.dtos.requests.domains.mentorship.appointment
 import com.ncm.marketplace.gateways.dtos.requests.domains.mentorship.appointment.UpdateMentorshipAppointmentRequest;
 import com.ncm.marketplace.gateways.dtos.requests.domains.mentorship.appointment.UpdateMentorshipAppointmentStatusRequest;
 import com.ncm.marketplace.gateways.dtos.responses.domains.mentorship.MentorshipAppointmentResponse;
-import com.stripe.exception.StripeException;
 
 import java.io.IOException;
 import java.util.List;
@@ -17,8 +16,12 @@ public interface MentorshipAppointmentService {
     void deleteById(String id);
     MentorshipAppointmentResponse findById(String id);
     List<MentorshipAppointmentResponse> findAll(MentorshipAppointmentSpecificationRequest specificationRequest);
-    void updateStatus(String id, UpdateMentorshipAppointmentStatusRequest request) throws IOException, StripeException;
+    void updateStatus(String id, UpdateMentorshipAppointmentStatusRequest request) throws IOException;
     void confirmPayment(String appointmentId, String paymentIntentId) throws IOException;
+    /** Confirma o pagamento feito no dLocal Go (grava provedor e ID do pagamento para o reembolso). */
+    void confirmPaymentDLocalGo(String appointmentId, String dlocalPaymentId) throws IOException;
+    /** Confirma o pagamento feito no Asaas (grava provedor e ID da cobrança para o reembolso). */
+    void confirmPaymentAsaas(String appointmentId, String asaasPaymentId) throws IOException;
     String generateJitsiLink(String id);
     void candidateEnteredAppointment(String id);
     void mentorEnteredAppointment(String id);

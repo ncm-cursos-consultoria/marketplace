@@ -36,6 +36,7 @@ import { sendAppointmentExpectationsMessage } from "@/service/mentorship/appoint
 import { Textarea } from "@/components/ui/textarea";
 import { useState } from "react";
 import { MessageSquare, Send } from "lucide-react";
+import { CountrySelector, PaymentCountry } from "@/components/payment/country-selector";
 
 // Mapeamento visual atualizado com os novos status
 // Fluxo invertido: o candidato paga assim que solicita (PENDING) e o mentor
@@ -109,14 +110,20 @@ function MentorshipCard({ appt }: { appt: MentorshipAppointmentResponse }) {
     }
   });
 
+  const [paymentCountry, setPaymentCountry] = useState<PaymentCountry>("BR");
+
   const { mutate: handlePayment, isPending: isPaying } = useMutation({
-    mutationFn: () => createCheckoutSession(appt.id),
+    mutationFn: () => createCheckoutSession(appt.id, paymentCountry),
     onSuccess: (data) => {
       if (data.checkoutUrl) {
-        // Abre o Stripe em uma nova aba
-        window.open(data.checkoutUrl, '_blank');
+        // Abre o checkout do gateway (Asaas ou dLocal Go) em uma nova aba;
+        // se o navegador bloquear a janela, segue na aba atual.
+        const checkoutWindow = window.open(data.checkoutUrl, '_blank');
+        if (!checkoutWindow) {
+          window.location.assign(data.checkoutUrl);
+        }
       } else {
-        // Mentoria gratuita: já foi confirmada direto no backend, sem Stripe.
+        // Mentoria gratuita: já foi confirmada direto no backend, sem gateway de pagamento.
         toast.success("Mentoria gratuita confirmada! Aguarde a confirmação do mentor.");
         queryClient.invalidateQueries({ queryKey: ["candidate-mentorships"] });
       }
@@ -191,6 +198,8 @@ function MentorshipCard({ appt }: { appt: MentorshipAppointmentResponse }) {
 
             {/* Botão de Pagamento: agora liberado assim que a mentoria é solicitada (PENDING) */}
             {appt.status === MentorshipAppointmentStatus.PENDING && (
+              <div className="flex flex-col gap-2 w-full md:w-72">
+              <CountrySelector value={paymentCountry} onChange={setPaymentCountry} disabled={isPaying} compact />
               <Button
                 onClick={() => handlePayment()}
                 disabled={isPaying}
@@ -204,6 +213,7 @@ function MentorshipCard({ appt }: { appt: MentorshipAppointmentResponse }) {
                   </>
                 )}
               </Button>
+              </div>
             )}
 
             {/* Pago, mas ainda aguardando o mentor confirmar */}

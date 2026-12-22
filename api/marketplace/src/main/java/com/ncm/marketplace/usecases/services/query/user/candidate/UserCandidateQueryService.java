@@ -6,8 +6,8 @@ import com.ncm.marketplace.exceptions.NotFoundException;
 import com.ncm.marketplace.gateways.repositories.domains.user.candidate.UserCandidateRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Sort;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
@@ -48,15 +48,6 @@ public class UserCandidateQueryService {
 
     public Integer countTotalSelectedByPartnerId(String id, JobOpeningUserCandidateStatus status) {
         return userCandidateRepository.countByPartnerUserCandidate_Partner_IdAndUserCandidateJobOpenings_Status(id, status);
-    }
-
-    public UserCandidate findByStripeCustomerIdOrThrow(String stripeCustomerId) {
-        return userCandidateRepository.findByStripeCustomerId(stripeCustomerId)
-                .orElseThrow(() -> new NotFoundException("User Candidate not found"));
-    }
-
-    public Boolean existsByStripeCustomerId(String stripeCustomerId) {
-        return userCandidateRepository.existsByStripeCustomerId(stripeCustomerId);
     }
 
     public Boolean existsById(String id) {

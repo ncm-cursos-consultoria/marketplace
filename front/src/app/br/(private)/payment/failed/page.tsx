@@ -3,6 +3,7 @@
 import { XCircle, ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useRouter } from "next/navigation";
+import { resolveHomePath } from "@/lib/payment-return";
 
 export default function PaymentFailedPage() {
     const router = useRouter();
@@ -31,6 +32,13 @@ export default function PaymentFailedPage() {
                         className="w-full bg-slate-900 hover:bg-slate-800 text-white rounded-2xl h-12 font-bold"
                     >
                         Fechar esta janela
+                    </Button>
+                    <Button
+                        variant="outline"
+                        onClick={async () => router.push(await resolveHomePath())}
+                        className="w-full rounded-2xl h-12 font-bold"
+                    >
+                        Voltar para a plataforma
                     </Button>
                 </div>
             </div>

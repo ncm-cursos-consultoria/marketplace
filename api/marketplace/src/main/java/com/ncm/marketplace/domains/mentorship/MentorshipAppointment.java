@@ -3,6 +3,7 @@ package com.ncm.marketplace.domains.mentorship;
 import com.fasterxml.jackson.annotation.JsonManagedReference;
 import com.ncm.marketplace.domains.catalog.Module;
 import com.ncm.marketplace.domains.enums.AppointmentStatusEnum;
+import com.ncm.marketplace.domains.enums.PaymentProviderEnum;
 import com.ncm.marketplace.domains.user.UserMentor;
 import com.ncm.marketplace.domains.user.candidate.UserCandidate;
 import jakarta.persistence.*;
@@ -42,6 +43,16 @@ public class MentorshipAppointment {
     private Boolean reminderEmailSent = Boolean.FALSE;
     @Column(unique = true)
     private String stripePaymentIntentId;
+    // Gateway que recebeu o pagamento (nulo = STRIPE): define onde o reembolso deve ser feito
+    @Enumerated(EnumType.STRING)
+    private PaymentProviderEnum paymentProvider;
+    // ID do pagamento no dLocal Go (ex.: DP-54354)
+    @Column(unique = true)
+    private String dlocalPaymentId;
+    // Asaas: checkout criado para a mentoria e cobrança paga (usada no reembolso)
+    private String asaasCheckoutId;
+    @Column(unique = true)
+    private String asaasPaymentId;
 
     @Column(columnDefinition = "TEXT")
     private String candidateExpectationsMessage;

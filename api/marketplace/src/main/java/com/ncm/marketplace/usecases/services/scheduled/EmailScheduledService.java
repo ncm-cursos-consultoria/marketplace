@@ -68,11 +68,8 @@ public class EmailScheduledService {
         } catch (Exception e) {
             log.error("Erro ao enviar emails de marketing: {}", e.getMessage());
         }
-    }
-
-    // Dispara a cada 12 dias as 9h (1h depois do anterior para nao sobrecarregar o Brevo)
-    // Envia o lote atual de candidatos lead externos (rotativo, ~200 por vez)
     
+    }    
     // Dispara todo dia as 9h (1h depois do envio principal para nao sobrecarregar o Brevo)
     // Envia o lote do dia de candidatos lead externos (rotativo, 30 por vez)
     @Scheduled(cron = "0 0 9 * * *", zone = "America/Sao_Paulo")

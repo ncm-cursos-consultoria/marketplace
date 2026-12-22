@@ -102,14 +102,42 @@ quickin:
     account-id: ${QUICKIN_ACCOUNT_ID}
     company-id: ${QUICKIN_COMPANY_ID}
     candidatura-id: ${QUICKIN_CANDIDATURA_ID}
-stripe:
-  api:
-    secret-key: ${STRIPE_SECRET_KEY} # Pega da variável de ambiente
-    publishable-key: ${STRIPE_PUBLISHABLE_KEY}
-  price-id: ${STRIPE_PRICE_ID}
-  webhook-secret: ${STRIPE_WEBHOOK_SECRET}
-  candidate:
-    price-id: ${STRIPE_CANDIDATE_PRICE_ID}
+# Países com pagamento ativo: BR (Asaas) e PY (dLocal Go). Para desligar um país em emergência,
+# remova-o da lista (ex.: PAYMENT_ENABLED_COUNTRIES=BR). O Stripe foi removido.
+payment:
+  enabled-countries: ${PAYMENT_ENABLED_COUNTRIES:BR,PY}
+asaas:
+  # Sandbox: https://api-sandbox.asaas.com/v3 | Produção: https://api.asaas.com/v3
+  base-url: ${ASAAS_BASE_URL:https://api-sandbox.asaas.com/v3}
+  # Chave do ambiente correspondente ($aact_hmlg_... sandbox, $aact_prod_... produção). Nunca no código.
+  api-key: ${ASAAS_API_KEY:}
+  user-agent: ${ASAAS_USER_AGENT:ncm-marketplace}
+  # authToken configurado no webhook do Asaas (32 a 255 caracteres); chega no header asaas-access-token
+  webhook-token: ${ASAAS_WEBHOOK_TOKEN:}
+  candidate-amount: ${ASAAS_CANDIDATE_AMOUNT:19.99}
+  enterprise-amount: ${ASAAS_ENTERPRISE_AMOUNT:549.00}
+  enterprise-trial-days: ${ASAAS_ENTERPRISE_TRIAL_DAYS:30}
+  # Validade do link de pagamento, em minutos (10 a 1440)
+  minutes-to-expire: ${ASAAS_MINUTES_TO_EXPIRE:60}
+  # true = envia nome e e-mail ao checkout (o CPF/CNPJ o cliente digita)
+  prefill-customer-data: ${ASAAS_PREFILL_CUSTOMER_DATA:false}
+  # Imagem (base64) do item no checkout; vazio = PNG 1x1 transparente
+  item-image-base64: ${ASAAS_ITEM_IMAGE_BASE64:}
+dlocalgo:
+  # Sandbox: https://api-sbx.dlocalgo.com | Produção: https://api.dlocalgo.com
+  base-url: ${DLOCALGO_BASE_URL:https://api-sbx.dlocalgo.com}
+  api-key: ${DLOCALGO_API_KEY:}
+  secret-key: ${DLOCALGO_SECRET_KEY:}
+  # URL pública do back-end, usada para montar a notification_url (ex.: https://api.seudominio.com)
+  notification-base-url: ${DLOCALGO_NOTIFICATION_BASE_URL:}
+  # Valores cobrados (BRL)
+  candidate-amount: ${DLOCALGO_CANDIDATE_AMOUNT:19.99}
+  enterprise-amount: ${DLOCALGO_ENTERPRISE_AMOUNT:549.00}
+  # Teste grátis da empresa, em dias, sem cartão (0 desliga e cobra já no primeiro checkout)
+  enterprise-trial-days: ${DLOCALGO_ENTERPRISE_TRIAL_DAYS:30}
+  # Meios de pagamento da mentoria. Padrão: só cartão. Para liberar Pix depois de testar no sandbox:
+  # CREDIT_CARD,DEBIT_CARD,BANK_TRANSFER
+  mentorship-payment-type: ${DLOCALGO_MENTORSHIP_PAYMENT_TYPE:CREDIT_CARD,DEBIT_CARD}
 myapp:
   mail:
     from: ${VERIFIED_EMAIL}
